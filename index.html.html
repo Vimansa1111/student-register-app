@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Registration</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #121212;
+      --surface-2: #1a1a1a;
+      --border: #2a2a2a;
+      --text: #ffffff;
+      --muted: #9ca3af;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --danger: #e11d48;
+      --success: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+      padding: 20px 16px 64px;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    h1 { font-size: 1.45rem; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    button, .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover, .btn:hover { background: #242424; border-color: #3f3f46; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-danger {
+      background: rgba(225, 29, 72, 0.14);
+      border-color: rgba(225, 29, 72, 0.45);
+      color: #fda4af;
+    }
+    .btn-danger:hover { background: rgba(225, 29, 72, 0.25); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .stat-label { color: var(--muted); font-size: 0.82rem; }
+    .stat-value { font-size: 1.7rem; font-weight: 700; margin-top: 4px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    input, select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--accent); }
+    .search-input { flex: 1 1 240px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .photo-box {
+      width: 100%;
+      height: 190px;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-placeholder { color: var(--muted); font-size: 0.85rem; }
+
+    .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .name { font-size: 1.05rem; font-weight: 700; }
+    .meta { color: var(--muted); font-size: 0.9rem; }
+
+    .phone-link {
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .phone-link:hover { text-decoration: underline; }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 10px;
+    }
+    .card-actions button { flex: 1; padding: 8px 10px; font-size: 0.84rem; }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 40px 20px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 0.86rem; color: var(--muted); }
+
+    .photo-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    .preview-wrap {
+      margin-top: 10px;
+      width: 110px;
+      height: 110px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preview-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+    .error-text { color: #fb7185; font-size: 0.85rem; margin-bottom: 10px; min-height: 18px; }
+
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+
+    .view-photo {
+      width: 100%;
+      max-height: 320px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid #374151;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Student Registration</h1>
+        <p class="subtitle">Name, Grade, Mobile Number &amp; Photo</p>
+      </div>
+      <div class="actions">
+        <button id="exportBtn" type="button">Export CSV</button>
+        <button id="openAddBtn" class="btn-primary" type="button">+ Register Student</button>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Registered Students</div>
+        <div class="stat-value" id="totalCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Grades</div>
+        <div class="stat-value" id="gradeCount">0</div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <input id="searchInput" class="search-input" type="search" placeholder="Search by name or mobile number..." />
+      <select id="gradeFilter">
+        <option value="ALL">All Grades</option>
+      </select>
+    </section>
+
+    <main id="roster" class="grid"></main>
+  </div>
+
+  <!-- Add / Edit Modal -->
+  <div id="formModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="formTitle">Register Student</h2>
+        <button id="closeFormBtn" type="button">✕</button>
+      </div>
+      <form id="studentForm">
+        <input type="hidden" id="studentId" />
+
+        <div class="field">
+          <label for="nameInput">Full Name *</label>
+          <input id="nameInput" type="text" required placeholder="e.g. Kasun Perera" />
+        </div>
+
+        <div class="field">
+          <label for="gradeSelect">Grade *</label>
+          <select id="gradeSelect" required>
+            <option value="">Select Grade</option>
+            <option value="Grade 6">Grade 6</option>
+            <option value="Grade 7">Grade 7</option>
+            <option value="Grade 8">Grade 8</option>
+            <option value="Grade 9">Grade 9</option>
+            <option value="Grade 10">Grade 10</option>
+            <option value="Grade 11">Grade 11</option>
+            <option value="A/L">A/L</option>
+            <option value="CUSTOM">Custom...</option>
+          </select>
+          <input id="customGradeInput" type="text" placeholder="Enter custom grade" style="display:none; margin-top:6px;" />
+        </div>
+
+        <div class="field">
+          <label for="mobileInput">Mobile Number *</label>
+          <input id="mobileInput" type="tel" required placeholder="e.g. 0771234567" />
+        </div>
+
+        <div class="field">
+          <label>Photo</label>
+          <div class="photo-controls">
+            <button type="button" id="cameraBtn">Take Photo</button>
+            <button type="button" id="galleryBtn">Choose Gallery</button>
+            <button type="button" id="clearPhotoBtn">Remove</button>
+          </div>
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
+          <input id="galleryInput" type="file" accept="image/*" hidden />
+          <div class="preview-wrap" id="photoPreviewWrap">
+            <span class="photo-placeholder">No Photo</span>
+          </div>
+        </div>
+
+        <div class="error-text" id="formError"></div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelFormBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- View Modal -->
+  <div id="viewModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="viewName">Student</h2>
+        <button id="closeViewBtn" type="button">✕</button>
+      </div>
+      <div id="viewBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const DB_NAME = "StudentRegDB";
+    const STORE_NAME = "students";
+    const LS_KEY = "student_reg_fallback_v1";
+
+    let students = [];
+    let currentPhotoData = "";
+    let db = null;
+
+    const els = {
+      roster: document.getElementById("roster"),
+      totalCount: document.getElementById("totalCount"),
+      gradeCount: document.getElementById("gradeCount"),
+      searchInput: document.getElementById("searchInput"),
+      gradeFilter: document.getElementById("gradeFilter"),
+      openAddBtn: document.getElementById("openAddBtn"),
+      exportBtn: document.getElementById("exportBtn"),
+      formModal: document.getElementById("formModal"),
+      formTitle: document.getElementById("formTitle"),
+      closeFormBtn: document.getElementById("closeFormBtn"),
+      cancelFormBtn: document.getElementById("cancelFormBtn"),
+      studentForm: document.getElementById("studentForm"),
+      studentId: document.getElementById("studentId"),
+      nameInput: document.getElementById("nameInput"),
+      gradeSelect: document.getElementById("gradeSelect"),
+      customGradeInput: document.getElementById("customGradeInput"),
+      mobileInput: document.getElementById("mobileInput"),
+      cameraBtn: document.getElementById("cameraBtn"),
+      galleryBtn: document.getElementById("galleryBtn"),
+      clearPhotoBtn: document.getElementById("clearPhotoBtn"),
+      cameraInput: document.getElementById("cameraInput"),
+      galleryInput: document.getElementById("galleryInput"),
+      photoPreviewWrap: document.getElementById("photoPreviewWrap"),
+      formError: document.getElementById("formError"),
+      viewModal: document.getElementById("viewModal"),
+      viewName: document.getElementById("viewName"),
+      viewBody: document.getElementById("viewBody"),
+      closeViewBtn: document.getElementById("closeViewBtn"),
+      toast: document.getElementById("toast")
+    };
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      setTimeout(() => els.toast.classList.remove("show"), 2200);
+    }
+
+    function openDB() {
+      return new Promise((resolve) => {
+        if (!("indexedDB" in window)) return resolve(null);
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_NAME)) {
+            database.createObjectStore(STORE_NAME, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function loadStudents() {
+      db = await openDB();
+      if (db) {
+        students = await new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+      } else {
+        try {
+          students = JSON.parse(localStorage.getItem(LS_KEY) || "[]");
+        } catch {
+          students = [];
+        }
+      }
+
+      if (students.length === 0) {
+        students = [
+          { id: crypto.randomUUID(), name: "Nimal Silva", grade: "Grade 10", mobile: "0771112233", photo: "" },
+          { id: crypto.randomUUID(), name: "Kavindi Fernando", grade: "Grade 11", mobile: "0714445566", photo: "" }
+        ];
+        await saveAllStudents();
+      }
+    }
+
+    async function saveAllStudents() {
+      if (db) {
+        await new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          store.clear();
+          students.forEach((s) => store.put(s));
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      }
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify(students));
+      } catch {
+        // Ignore quota errors if photos are large
+      }
+    }
+
+    function escapeHtml(str = "") {
+      return str.replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function updateGradeFilter() {
+      const current = els.gradeFilter.value;
+      const grades = [...new Set(students.map((s) => s.grade).filter(Boolean))].sort();
+      els.gradeFilter.innerHTML = `<option value="ALL">All Grades</option>` +
+        grades.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+      if (grades.includes(current)) els.gradeFilter.value = current;
+    }
+
+    function render() {
+      updateGradeFilter();
+      const q = els.searchInput.value.trim().toLowerCase();
+      const selectedGrade = els.gradeFilter.value;
+
+      const filtered = students.filter((s) => {
+        const matchesGrade = selectedGrade === "ALL" || s.grade === selectedGrade;
+        const matchesQuery = !q ||
+          s.name.toLowerCase().includes(q) ||
+          s.mobile.toLowerCase().includes(q);
+        return matchesGrade && matchesQuery;
+      });
+
+      els.totalCount.textContent = students.length;
+      els.gradeCount.textContent = new Set(students.map((s) => s.grade)).size;
+
+      if (filtered.length === 0) {
+        els.roster.innerHTML = `<div class="empty">No matching students found.</div>`;
+        return;
+      }
+
+      els.roster.innerHTML = filtered.map((s) => `
+        <article class="card">
+          <div class="photo-box" data-view="${s.id}">
+            ${s.photo
+              ? `<img src="${s.photo}" alt="${escapeHtml(s.name)}" />`
+              : `<span class="photo-placeholder">No Photo</span>`}
+          </div>
+          <div class="card-body">
+            <div class="name">${escapeHtml(s.name)}</div>
+            <div class="meta">${escapeHtml(s.grade)}</div>
+            <a class="phone-link" href="tel:${escapeHtml(s.mobile)}">${escapeHtml(s.mobile)}</a>
+            <div class="card-actions">
+              <button type="button" data-edit="${s.id}">Edit</button>
+              <button type="button" class="btn-danger" data-delete="${s.id}">Delete</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function setPhotoPreview(dataUrl) {
+      currentPhotoData = dataUrl || "";
+      els.photoPreviewWrap.innerHTML = currentPhotoData
+        ? `<img src="${currentPhotoData}" alt="Preview" />`
+        : `<span class="photo-placeholder">No Photo</span>`;
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 600;
+            let { width, height } = img;
+            if (width > height && width > maxDim) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else if (height > maxDim) {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openFormModal(student = null) {
+      els.formError.textContent = "";
+      els.studentForm.reset();
+      els.customGradeInput.style.display = "none";
+
+      if (student) {
+        els.formTitle.textContent = "Edit Student";
+        els.studentId.value = student.id;
+        els.nameInput.value = student.name;
+        const presetOptions = [...els.gradeSelect.options].map((o) => o.value);
+        if (presetOptions.includes(student.grade) && student.grade !== "CUSTOM") {
+          els.gradeSelect.value = student.grade;
+        } else {
+          els.gradeSelect.value = "CUSTOM";
+          els.customGradeInput.style.display = "block";
+          els.customGradeInput.value = student.grade;
+        }
+        els.mobileInput.value = student.mobile;
+        setPhotoPreview(student.photo || "");
+      } else {
+        els.formTitle.textContent = "Register Student";
+        els.studentId.value = "";
+        setPhotoPreview("");
+      }
+
+      els.formModal.classList.add("open");
+    }
+
+    function closeFormModal() {
+      els.formModal.classList.remove("open");
+    }
+
+    function openViewModal(student) {
+      els.viewName.textContent = student.name;
+      els.viewBody.innerHTML = `
+        ${student.photo ? `<img class="view-photo" src="${student.photo}" alt="${escapeHtml(student.name)}" />` : ""}
+        <p class="meta" style="margin-bottom:8px;">Grade: <strong>${escapeHtml(student.grade)}</strong></p>
+        <p class="meta">Mobile: <a class="phone-link" href="tel:${escapeHtml(student.mobile)}">${escapeHtml(student.mobile)}</a></p>
+      `;
+      els.viewModal.classList.add("open");
+    }
+
+    function exportCSV() {
+      const rows = [["Name", "Grade", "Mobile Number", "Has Photo"]];
+      students.forEach((s) => rows.push([s.name, s.grade, s.mobile, s.photo ? "Yes" : "No"]));
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "registered-students.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV exported");
+    }
+
+    // Event Listeners
+    els.openAddBtn.addEventListener("click", () => openFormModal());
+    els.closeFormBtn.addEventListener("click", closeFormModal);
+    els.cancelFormBtn.addEventListener("click", closeFormModal);
+    els.closeViewBtn.addEventListener("click", () => els.viewModal.classList.remove("open"));
+    els.exportBtn.addEventListener("click", exportCSV);
+
+    els.gradeSelect.addEventListener("change", () => {
+      const isCustom = els.gradeSelect.value === "CUSTOM";
+      els.customGradeInput.style.display = isCustom ? "block" : "none";
+      if (isCustom) els.customGradeInput.focus();
+    });
+
+    els.cameraBtn.addEventListener("click", () => els.cameraInput.click());
+    els.galleryBtn.addEventListener("click", () => els.galleryInput.click());
+    els.clearPhotoBtn.addEventListener("click", () => setPhotoPreview(""));
+
+    async function handleFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImage(file);
+        setPhotoPreview(compressed);
+      } catch {
+        els.formError.textContent = "Could not load photo.";
+      }
+      e.target.value = "";
+    }
+    els.cameraInput.addEventListener("change", handleFile);
+    els.galleryInput.addEventListener("change", handleFile);
+
+    els.studentForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = els.nameInput.value.trim();
+      const grade = els.gradeSelect.value === "CUSTOM"
+        ? els.customGradeInput.value.trim()
+        : els.gradeSelect.value;
+      const mobile = els.mobileInput.value.trim();
+
+      if (!name || !grade || !mobile) {
+        els.formError.textContent = "Please fill Name, Grade, and Mobile Number.";
+        return;
+      }
+
+      const existingId = els.studentId.value;
+      if (existingId) {
+        const idx = students.findIndex((s) => s.id === existingId);
+        if (idx !== -1) {
+          students[idx] = { id: existingId, name, grade, mobile, photo: currentPhotoData };
+        }
+        showToast("Student updated");
+      } else {
+        students.unshift({ id: crypto.randomUUID(), name, grade, mobile, photo: currentPhotoData });
+        showToast("Student registered");
+      }
+
+      await saveAllStudents();
+      render();
+      closeFormModal();
+    });
+
+    els.roster.addEventListener("click", async (e) => {
+      const viewId = e.target.closest("[data-view]")?.dataset.view;
+      const editId = e.target.closest("[data-edit]")?.dataset.edit;
+      const deleteId = e.target.closest("[data-delete]")?.dataset.delete;
+
+      if (viewId) {
+        const s = students.find((x) => x.id === viewId);
+        if (s) openViewModal(s);
+      } else if (editId) {
+        const s = students.find((x) => x.id === editId);
+        if (s) openFormModal(s);
+      } else if (deleteId) {
+        if (!confirm("Delete this student?")) return;
+        students = students.filter((x) => x.id !== deleteId);
+        await saveAllStudents();
+        render();
+        showToast("Deleted");
+      }
+    });
+
+    els.searchInput.addEventListener("input", render);
+    els.gradeFilter.addEventListener("change", render);
+
+    (async () => {
+      await loadStudents();
+      render();
+    })();
+  </script>
+</body>
+</html>
