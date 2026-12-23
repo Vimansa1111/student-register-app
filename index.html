@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./icon-192.png" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Student Registration</title>
+  <meta name="theme-color" content="#000000" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
   <style>
     :root {
       --bg: #000000;
@@ -17,7 +18,6 @@
       --accent: #6366f1;
       --accent-hover: #4f46e5;
       --danger: #e11d48;
-      --success: #10b981;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -174,7 +174,6 @@
       padding: 40px 20px;
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -260,7 +259,7 @@
     <header>
       <div>
         <h1>Student Registration</h1>
-        <p class="subtitle">Name, Grade, Mobile Number &amp; Photo</p>
+        <p class="subtitle">Name, Grade, Mobile Number & Photo</p>
       </div>
       <div class="actions">
         <button id="exportBtn" type="button">Export CSV</button>
@@ -470,7 +469,7 @@
 
     function escapeHtml(str = "") {
       return str.replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
       }[m]));
     }
 
@@ -616,7 +615,6 @@
       showToast("CSV exported");
     }
 
-    // Event Listeners
     els.openAddBtn.addEventListener("click", () => openFormModal());
     els.closeFormBtn.addEventListener("click", closeFormModal);
     els.cancelFormBtn.addEventListener("click", closeFormModal);
